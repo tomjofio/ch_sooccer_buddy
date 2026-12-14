@@ -72,3 +72,26 @@ test('Funktionen funktionieren auch destrukturiert (ohne this-Bindung)', () => {
       { tags: new Set([268]) }), [1]);
   assert.strictEqual(trainingDauer({ teile: [{ uebungen: [{ dauer: '10' }] }] }), 10);
 });
+
+test('Bedingte HTML-Bloecke im Modal: roh() direkt als Interpolation', () => {
+  const { html, roh, esc } = core;
+  const u = { dauer: '00:10 - 00:15 Minuten', beschreibung: '1 gegen 1 + 2 Joker', coaching: { Fokus: 'Zweikampf' } };
+  const ausgabe = html`
+    ${u.dauer ? roh(`<p class="badge">${esc(u.dauer)}</p>`) : ''}
+    ${u.beschreibung ? roh(`<h3>Übung</h3><p>${esc(u.beschreibung)}</p>`) : ''}
+    ${u.coaching && Object.keys(u.coaching).length
+      ? roh(`<h3>Coaching</h3>` + Object.entries(u.coaching).map(([k, v]) => `<p><strong>${esc(k)}:</strong> ${esc(v)}</p>`).join(''))
+      : ''}`;
+  assert.ok(ausgabe.includes('<p class="badge">00:10 - 00:15 Minuten</p>'));
+  assert.ok(ausgabe.includes('<h3>Übung</h3>'));
+  assert.ok(ausgabe.includes('<h3>Coaching</h3>'));
+  assert.ok(ausgabe.includes('<strong>Fokus:</strong> Zweikampf'));
+  assert.ok(!ausgabe.includes('&lt;h3&gt;'), 'HTML darf nicht maskiert erscheinen');
+  assert.ok(!ausgabe.includes('[object Object]'), 'roh()-Objekte duerfen nie als String erscheinen');
+});
+
+test('Fehlermuster: roh() in verschachteltem Template-Literal erzeugt [object Object]', () => {
+  const { html, roh } = core;
+  const falsch = html`${true ? `\n  <h3>Coaching</h3>\n  ${roh('<p>x</p>')}` : ''}`;
+  assert.ok(falsch.includes('[object Object]'), 'Dokumentiert das Fehlermuster, das der Scanner in app.js verbietet');
+});
