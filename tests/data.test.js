@@ -78,19 +78,3 @@ test('kickstart: 16 Einheiten, 8 Kinder- und 8 Jugendfussball', () => {
     assert.ok(u.seiten.length === 3, `Einheit ${u.nr}: erwartete 3 Seiten`);
   }
 });
-
-test('sfv_bilder.json: Manifest-Eintraege zeigen auf existierende Dateien', () => {
-  const p = path.join(DATA, 'sfv_bilder.json');
-  const manifest = JSON.parse(fs.readFileSync(p, 'utf8'));
-  assert.strictEqual(typeof manifest, 'object');
-  for (const [key, lokal] of Object.entries(manifest)) {
-    assert.ok(key.startsWith('/azure_blob_private'), ' unerwarteter Schluessel: ' + key);
-    assert.ok(fs.existsSync(path.join(DATA, '..', lokal)), 'fehlende Datei: ' + lokal);
-  }
-});
-
-test('tools/sfv_bilder_herunterladen.py erzeugt gueltige Namen', () => {
-  const quelle = fs.readFileSync(path.join(DATA, '..', 'tools', 'sfv_bilder_herunterladen.py'), 'utf8');
-  assert.ok(/content-type/.test(quelle), 'prueft den Content-Type');
-  assert.ok(/image\//.test(quelle), 'akzeptiert nur Bilder');
-});

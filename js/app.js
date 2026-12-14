@@ -11,8 +11,7 @@ const S = {
   tags: null,
   schemas: null,
   kickstart: null,
-  kickstartSchemas: null,
-  bilder: {}
+  kickstartSchemas: null
 };
 
 const esc = SB_CORE.esc;
@@ -42,20 +41,18 @@ function saveSettings(t) { SB.store.write('settings', t); }
 function aktuellesTeam() { return teams().find((t) => t.id === S.teamId) || null; }
 
 async function ladeBasisdaten() {
-  const [ueb, tags, schemas, kick, kschemas, bilder] = await Promise.all([
+  const [ueb, tags, schemas, kick, kschemas] = await Promise.all([
     fetch('data/sfv_uebungen.json').then((r) => r.json()),
     fetch('data/sfv_tags.json').then((r) => r.json()),
     fetch('data/schemas.json').then((r) => r.json()),
     fetch('data/kickstart_einheiten.json').then((r) => r.json()),
-    fetch('data/schemas_kickstart.json').then((r) => r.json()),
-    fetch('data/sfv_bilder.json').then((r) => r.json()).catch(() => ({}))
+    fetch('data/schemas_kickstart.json').then((r) => r.json())
   ]);
   S.lib = ueb;
   S.tags = tags;
   S.schemas = schemas;
   S.kickstart = kick;
   S.kickstartSchemas = kschemas;
-  S.bilder = bilder && typeof bilder === 'object' ? bilder : {};
 }
 
 function alleUebungen() { return S.lib.concat(eigene().map((u) => Object.assign({}, u, { eigen: true, id: 'e' + u.id }))); }
@@ -97,10 +94,6 @@ function schliessen() {
 
 function augehend(url) {
   return url.startsWith('http') ? url : 'https://www.clubcorner.ch' + url;
-}
-
-function bildPfad(schluessel) {
-  return S.bilder[schluessel] || augehend(schluessel);
 }
 
 /* ---------- Views ---------- */
@@ -389,9 +382,9 @@ function uebungModal(u) {
     ${u.coaching && Object.keys(u.coaching).length ? roh(`<h3>Coaching</h3>` + Object.entries(u.coaching).map(([k, v]) => `<p><strong>${esc(k)}:</strong> ${esc(v)}</p>`).join('')) : ''}
     ${(u.bild || u.video || u.link) ? roh(`<div class="kein-druck mt">
       ${u.bild ? `<div class="media-box">
-        <img class="sfv-bild" data-bild-key="${esc(u.bild)}" src="${esc(bildPfad(u.bild))}" alt="Übungsskizze">
-        ${S.bilder[u.bild] ? '' : `<p class="media-fallback hidden muted klein">Die Skizze ist login-geschützt und lässt sich hier nicht direkt anzeigen.
-        Importiere die Skizzen über den Menüpunkt «Mehr», oder öffne den Link unten – danach bleibt Safari angemeldet.</p>`}
+        <img class="sfv-bild" data-bild-key="${esc(u.bild)}" src="${esc(augehend(u.bild))}" alt="Übungsskizze">
+        <p class="media-fallback hidden muted klein">Die Skizze ist login-geschützt und lässt sich hier nicht direkt anzeigen.
+        Importiere die Skizzen unter «Mehr», oder öffne den Link unten – danach bleibt Safari angemeldet.</p>
       </div>` : ''}
       <div class="zeile mt">
         ${u.bild ? `<a class="btn sekundaer" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener"
@@ -413,23 +406,18 @@ function uebungModal(u) {
     </div>`) : roh('<p class="muted klein">Lege zuerst ein Training an.</p>')}`);
   document.getElementById('m-zu').onclick = schliessen;
   const bild = document.querySelector('#modal-root img.sfv-bild');
-  if (bild) {
-    const lokal = !!S.bilder[bild.dataset.bildKey];
-    bild.onerror = () => {
-      if (!lokal) {
-        const hinweis = bild.closest('.media-box').querySelector('.media-fallback');
-        if (hinweis) hinweis.classList.remove('hidden');
-      }
-      bild.remove();
-    };
-    if (!lokal) SB.medien.laden(bild.dataset.bildKey).then((blob) => {
-      if (blob && bild.isConnected) {
-        bild.src = URL.createObjectURL(blob);
-        const hinweis = bild.closest('.media-box').querySelector('.media-fallback');
-        if (hinweis) hinweis.classList.add('hidden');
-      }
-    });
-  }
+  if (bild) bild.onerror = () => {
+    const box = bild.closest('.media-box');
+    box.querySelector('.media-fallback').classList.remove('hidden');
+    bild.remove();
+  };
+  if (bild) SB.medien.laden(bild.dataset.bildKey).then((blob) => {
+    if (blob && bild.isConnected) {
+      bild.src = URL.createObjectURL(blob);
+      const hinweis = bild.closest('.media-box').querySelector('.media-fallback');
+      if (hinweis) hinweis.classList.add('hidden');
+    }
+  });
   const hinzu = document.getElementById('u-hinzu');
   if (hinzu) hinzu.onclick = () => {
     const id = document.getElementById('u-ziel').value;
@@ -564,7 +552,7 @@ function viewTraining() {
             const ueb = u.ref === 'custom' ? u.uebung : uebungNachId(u.uebungId);
             return `<div class="listen-eintrag">
               <button class="griff kein-druck" data-griff="${ti}-${ui}" aria-label="Übung verschieben">⠿</button>
-              ${ueb && ueb.bild ? `<img class="thumb" data-bild-key="${esc(ueb.bild)}" src="${esc(bildPfad(ueb.bild))}" alt="" loading="lazy">` : ''}
+              ${ueb && ueb.bild ? `<img class="thumb" data-bild-key="${esc(ueb.bild)}" src="${esc(augehend(ueb.bild))}" alt="" loading="lazy">` : ''}
               <div class="grow">
                 <strong>${esc(ueb ? (ueb.titel || 'Übung') : 'Übung (entfernt)')}</strong>
                 <span class="badge">${u.dauer ? esc(u.dauer) + '′' : ''}</span>
@@ -833,6 +821,7 @@ function phaseModal(phase, teamId) {
 function viewEinstellungen() {
   const eigeneListe = eigene();
   const merk = merkliste();
+  const medienStand = SB.store.read('medien_import', null);
   $app().innerHTML = `
     <h2>Einstellungen</h2>
     <div class="karte">
@@ -864,12 +853,16 @@ function viewEinstellungen() {
     </div>
     <div class="karte">
       <h3>SFV-Übungsbibliothek</h3>
-      <p class="klein">Die Übungen stammen aus der clubcorner.ch-Übungsbibliothek des SFV. Videos sind login-geschützt:
-      melde dich <strong>einmalig</strong> im Safari auf clubcorner.ch an – Safari speichert die Anmeldung, und die Links
+      <p class="klein">Die Übungen stammen aus der clubcorner.ch-Übungsbibliothek des SFV. Die Skizzen/Videos sind login-geschützt:
+      melde dich <strong>einmalig</strong> im Safari auf clubcorner.ch an – Safari speichert die Anmeldung, und die Medienlinks
       aus der App öffnen direkt.</p>
-      <p class="muted klein" id="s-bilder-status">${Object.keys(S.bilder).length
-        ? `Skizzen: ${Object.keys(S.bilder).length} von ${S.lib.filter((u) => u.bild).length} in der App enthalten – offline verfügbar.`
-        : 'Noch keine Skizzen in der App enthalten. Import über GitHub (Actions → «SFV-Skizzen importieren»). Videolinks bleiben bei clubcorner.ch.'}</p>
+      <a class="btn sekundaer" style="display:inline-block;text-decoration:none" href="https://www.clubcorner.ch/" target="_blank" rel="noopener">clubcorner.ch öffnen</a>
+      <div class="zeile mt">
+        <button id="s-bilder-import" class="grow">Alle Skizzen importieren (einmalig)</button>
+      </div>
+      <p class="muted klein" id="s-bilder-status">${medienStand
+        ? `Letzter Import (${esc(medienStand.datum)}): ${medienStand.ok} neu, ${medienStand.haben} vorhanden, ${medienStand.fehl} fehlgeschlagen.`
+        : 'Lädt alle Übungsskizzen einmalig in die App (offline verfügbar). Erfordert die Anmeldung auf clubcorner.ch.'}</p>
     </div>
     <div class="karte">
       <h3>Eigene Übungen (${eigeneListe.length})</h3>
@@ -944,6 +937,34 @@ function viewEinstellungen() {
     saveEigene(liste);
     toast('Eigene Übung gespeichert – sie erscheint in der Bibliothek');
     render();
+  };
+  const bi = document.getElementById('s-bilder-import');
+  bi.onclick = async () => {
+    const status = document.getElementById('s-bilder-status');
+    const kandidaten = S.lib.filter((u) => u.bild);
+    let ok = 0; let haben = 0; let fehl = 0;
+    bi.disabled = true;
+    for (let i = 0; i < kandidaten.length; i += 8) {
+      await Promise.all(kandidaten.slice(i, i + 8).map(async (u) => {
+        try {
+          const lokal = await SB.medien.laden(u.bild);
+          if (lokal) { haben += 1; return; }
+          const res = await fetch(augehend(u.bild), { credentials: 'include' });
+          if (!res.ok) throw new Error(res.status);
+          const blob = await res.blob();
+          if (!blob.type.startsWith('image/')) throw new Error('kein Bild');
+          await SB.medien.speichern(u.bild, blob);
+          ok += 1;
+        } catch (err) { fehl += 1; }
+      }));
+      status.textContent = `Import läuft … ${Math.min(i + 8, kandidaten.length)} / ${kandidaten.length}`;
+    }
+    bi.disabled = false;
+    SB.store.write('medien_import', {
+      datum: new Date().toISOString().slice(0, 10), ok, haben, fehl
+    });
+    status.textContent = `Fertig: ${ok} neu importiert, ${haben} bereits vorhanden, ${fehl} fehlgeschlagen.`
+      + (fehl ? ' Melde dich auf clubcorner.ch an und versuche es erneut.' : ' Skizzen sind jetzt offline verfügbar.');
   };
   document.getElementById('s-export').onclick = () => {
     SB.download('soccerbuddy-export.json', JSON.stringify({
