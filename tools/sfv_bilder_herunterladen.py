@@ -2,8 +2,13 @@
 
 Laufzeit-Umgebung: GitHub Actions (workflow_dispatch). Bereits vorhandene Dateien
 werden uebersprungen, damit erneute Laeufe nur fehlende Bilder nachladen.
+
+Die Skizzen sind anmeldepflichtig: Das optionale Umgebungsvariable
+CLUBCORNER_COOKIE (GitHub-Secret) enthaelt den Cookie-Header einer
+angemeldeten clubcorner.ch-Sitzung und wird mit jedem Request gesendet.
 """
 import json
+import os
 import re
 import sys
 import time
@@ -24,6 +29,11 @@ def datei_name(pfad):
     return re.sub(r"[^A-Za-z0-9._-]+", "_", fp).strip("_")
 
 
+def diagnose(daten, url):
+    titel = re.search(r"<title[^>]*>([^<]{0,120})", daten[:4000].decode("utf-8", "replace"), re.I)
+    print("HTML-Antwort von", url, "->", titel.group(1).strip() if titel else "kein Titel")
+
+
 def main():
     uebungen = json.loads(QUELLE.read_text(encoding="utf-8"))
     pfade = sorted({u["bild"] for u in uebungen if u.get("bild")})
@@ -31,6 +41,13 @@ def main():
     alt = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else {}
     manifest = dict(alt)
     ok, fehler = 0, []
+    kopf = dict(HEADER)
+    cookie = os.environ.get("CLUBCORNER_COOKIE", "").strip()
+    if cookie:
+        kopf["Cookie"] = cookie
+        print("Sitzungs-Cookie wird mitgesendet (", len(cookie), "Zeichen )")
+    else:
+        print("WARNUNG: kein CLUBCORNER_COOKIE gesetzt - vermutlich nur Login-Seiten als Antwort")
     oeffner = build_opener()
     for i, pfad in enumerate(pfade, 1):
         lokal = manifest.get(pfad)
@@ -39,11 +56,14 @@ def main():
         name = "sfv_" + datei_name(pfad)
         ziel = BILDER_ORDNER / name
         try:
-            anfrage = Request(BASIS + pfad, headers=HEADER)
+            anfrage = Request(BASIS + pfad, headers=kopf)
             with oeffner.open(anfrage, timeout=30) as antwort:
                 typ = antwort.headers.get("content-type", "")
+                url = antwort.geturl()
                 daten = antwort.read()
             if not typ.startswith("image/"):
+                if i <= 2:
+                    diagnose(daten, url)
                 raise ValueError("kein Bild: " + typ)
             ziel.write_bytes(daten)
             manifest[pfad] = "assets/sfv/" + name
