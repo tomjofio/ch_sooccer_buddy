@@ -52,3 +52,12 @@ test('gefilterteIds filtert nach Text, Level und Tags', () => {
   assert.deepStrictEqual(core.gefilterteIds(uebungen, { tags: new Set([259, 211]) }), []);
   assert.deepStrictEqual(core.gefilterteIds(uebungen, {}), [1, 2, 3]);
 });
+
+test('html maskiert Text, roh()-Werte bleiben unmaskiert', () => {
+  const { html, roh } = core;
+  assert.strictEqual(html`<b>${'<i>böse</i>'}</b>`, '<b>&lt;i&gt;böse&lt;/i&gt;</b>');
+  assert.strictEqual(html`<b>${roh('<i>okay</i>')}</b>`, '<b><i>okay</i></b>');
+  assert.strictEqual(html`x${undefined}y`, 'xy');
+  assert.strictEqual(html`<select>${roh('<option value="kifu">KiFu</option>')}</select>`,
+    '<select><option value="kifu">KiFu</option></select>');
+});
