@@ -374,14 +374,12 @@ function uebungModal(u) {
   modal(html`
     <div class="kopf"><h3>${esc(u.titel || 'Übung')}</h3>
       <button class="mini sekundaer rechts kein-druck" id="m-zu">Schliessen</button></div>
-    ${u.dauer ? `<p class="badge">${esc(u.dauer)}</p>` : ''}
+    ${u.dauer ? roh(`<p class="badge">${esc(u.dauer)}</p>`) : ''}
     ${roh((u.level || []).map((l) => `<span class="badge level">${esc(LEVEL_NAMEN[l])}</span>`).join(''))}
     ${roh((u.badges || []).map((b) => `<span class="badge">${esc(b)}</span>`).join(''))}
-    ${u.beschreibung ? `<h3>Übung</h3><p>${esc(u.beschreibung)}</p>` : ''}
-    ${u.organisation ? `<h3>Organisation</h3><p>${esc(u.organisation)}</p>` : ''}
-    ${u.coaching && Object.keys(u.coaching).length ? `
-      <h3>Coaching</h3>
-      ${roh(Object.entries(u.coaching).map(([k, v]) => `<p><strong>${esc(k)}:</strong> ${esc(v)}</p>`).join(''))}` : ''}
+    ${u.beschreibung ? roh(`<h3>Übung</h3><p>${esc(u.beschreibung)}</p>`) : ''}
+    ${u.organisation ? roh(`<h3>Organisation</h3><p>${esc(u.organisation)}</p>`) : ''}
+    ${u.coaching && Object.keys(u.coaching).length ? roh(`<h3>Coaching</h3>` + Object.entries(u.coaching).map(([k, v]) => `<p><strong>${esc(k)}:</strong> ${esc(v)}</p>`).join('')) : ''}
     ${(u.bild || u.video) ? roh(`<div class="kein-druck mt">
       ${u.bild ? `<div class="media-box">
         <img class="sfv-bild" src="${esc(augehend(u.bild))}" alt="Übungsskizze">

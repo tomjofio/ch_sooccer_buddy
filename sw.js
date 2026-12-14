@@ -1,4 +1,4 @@
-const CACHE = 'soccerbuddy-v4';
+const CACHE = 'soccerbuddy-v5';
 const ASSETS = [
   './',
   './index.html',
