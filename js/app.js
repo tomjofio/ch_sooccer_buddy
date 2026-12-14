@@ -105,19 +105,44 @@ function render() {
   if (S.view === 'teams') viewTeams();
   else if (S.view === 'bibliothek') viewBibliothek();
   else if (S.view === 'trainings') S.trainingId ? viewTraining() : viewTrainings();
-  else if (S.view === 'jahresplan') viewJahresplan();
-  else if (S.view === 'schemas') viewSchemas();
   else if (S.view === 'einstellungen') viewEinstellungen();
 }
 
-/* ----- Teams ----- */
+/* ----- Teams & Jahresplanung ----- */
+
+function heutigesDatum() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function phasenFuer(teamId) {
+  return jahresplan().filter((p) => p.teamId === teamId)
+    .sort((a, b) => (a.von || '').localeCompare(b.von || ''));
+}
+
+function planPhaseStatus(teamId) {
+  const heute = heutigesDatum();
+  const plan = phasenFuer(teamId);
+  const aktuell = plan.find((p) => p.von && p.bis && p.von <= heute && p.bis >= heute);
+  if (aktuell) return { typ: 'aktuell', phase: aktuell };
+  const naechste = plan.find((p) => p.von && p.von > heute);
+  return naechste ? { typ: 'naechste', phase: naechste } : null;
+}
+
+function phaseBadge(teamId) {
+  const st = planPhaseStatus(teamId);
+  if (!st) return '';
+  if (st.typ === 'aktuell') {
+    return `<span class="badge phase-aktiv">▸ ${esc(st.phase.phase)}${st.phase.bis ? ' (bis ' + esc(st.phase.bis) + ')' : ''}</span>`;
+  }
+  return `<span class="badge">Nächste Phase: ${esc(st.phase.phase)} (ab ${esc(st.phase.von)})</span>`;
+}
 
 function viewTeams() {
   const ts = teams();
   $app().innerHTML = `
-    <h2>Teams</h2>
+    <h2>Teams & Jahresplanung</h2>
     <div class="zeile"><button id="team-neu">+ Team anlegen</button></div>
-    ${ts.length ? '' : '<p class="leer">Noch kein Team. Lege dein erstes Team an – danach kannst du Trainings nach Schema planen.</p>'}
+    ${ts.length ? '' : '<p class="leer">Noch kein Team. Lege dein erstes Team an – danach kannst du Trainings nach Schema planen und den Jahresplan führen.</p>'}
     ${ts.map((t) => `
       <div class="karte">
         <div class="zeile">
@@ -125,13 +150,20 @@ function viewTeams() {
           <span class="badge">${esc(t.stufe || '')}</span>
           <span class="badge">${esc((S.schemas[t.schema] || {}).name || t.schema)}</span>
         </div>
+        ${phaseBadge(t.id) ? `<div class="mt">${phaseBadge(t.id)}</div>` : ''}
         ${t.notizen ? `<p class="muted klein mt">${esc(t.notizen)}</p>` : ''}
         ${t.links && t.links.length ? `<p class="klein mt">${t.links.map((l) =>
           `<a href="${esc(augehend(l.url))}" target="_blank" rel="noopener">${esc(l.label || l.url)}</a>`).join(' · ')}</p>` : ''}
         <div class="zeile mt">
           <button class="mini sekundaer" data-team-training="${t.id}">Trainings</button>
+          <button class="mini sekundaer" data-team-plan="${t.id}">Jahresplan</button>
           <button class="mini sekundaer" data-team-edit="${t.id}">Bearbeiten</button>
           <button class="mini gefahr rechts" data-team-del="${t.id}">Löschen</button>
+        </div>
+        <div id="plan-${t.id}" class="hidden">
+          <h3 class="mt">Jahresplan</h3>
+          <div id="plan-liste-${t.id}"></div>
+          <button class="mini sekundaer" data-plan-neu="${t.id}">+ Phase hinzufügen</button>
         </div>
       </div>`).join('')}`;
   document.getElementById('team-neu').onclick = () => teamModal();
@@ -150,6 +182,41 @@ function viewTeams() {
     S.teamId = b.dataset.teamTraining;
     S.trainingId = null;
     S.view = 'trainings';
+    render();
+  });
+  $app().querySelectorAll('[data-team-plan]').forEach((b) => b.onclick = () => {
+    const box = document.getElementById('plan-' + b.dataset.teamPlan);
+    box.classList.toggle('hidden');
+    if (!box.classList.contains('hidden')) renderPlanListe(b.dataset.teamPlan);
+  });
+  $app().querySelectorAll('[data-plan-neu]').forEach((b) => b.onclick = () => phaseModal(null, b.dataset.planNeu));
+}
+
+function renderPlanListe(teamId) {
+  const box = document.getElementById('plan-liste-' + teamId);
+  if (!box) return;
+  const heute = heutigesDatum();
+  const plan = phasenFuer(teamId);
+  box.innerHTML = plan.length ? plan.map((p) => {
+    const status = p.von && p.bis && p.von <= heute && p.bis >= heute
+      ? ' <span class="badge phase-aktiv">aktuell</span>'
+      : (p.von && p.von > heute ? ' <span class="badge">geplant</span>' : ' <span class="badge">beendet</span>');
+    return `<div class="karte">
+      <div class="zeile"><strong class="grow">${esc(p.phase)}</strong>${status}
+        <span class="badge">${esc(p.von || '?')} – ${esc(p.bis || '?')}</span></div>
+      ${p.ziel ? `<p><strong>Ziel:</strong> ${esc(p.ziel)}</p>` : ''}
+      ${p.schwerpunkte ? `<p class="klein muted">${esc(p.schwerpunkte)}</p>` : ''}
+      <div class="zeile">
+        <button class="mini sekundaer" data-ph-edit="${p.id}" data-team="${teamId}">Bearbeiten</button>
+        <button class="mini gefahr rechts" data-ph-del="${p.id}">Löschen</button>
+      </div>
+    </div>`;
+  }).join('') : '<p class="muted klein">Noch keine Phasen. Plane z.B.: Vorbereitung, Herbstmeisterschaft, Winterpause, Frühjahr, Cup, Saisonende.</p>';
+  box.querySelectorAll('[data-ph-edit]').forEach((b) => b.onclick = () =>
+    phaseModal(jahresplan().find((p) => p.id === b.dataset.phEdit), b.dataset.team));
+  box.querySelectorAll('[data-ph-del]').forEach((b) => b.onclick = () => {
+    saveJahresplan(jahresplan().filter((p) => p.id !== b.dataset.phDel));
+    renderPlanListe(teamId);
     render();
   });
 }
@@ -221,11 +288,19 @@ function viewBibliothek() {
     <div class="chips" id="level-chips">${[10, 20, 30, 40, 50, 60].map((l) =>
       `<button class="chip ${f.level.has(l) ? 'aktiv' : ''}" data-level="${l}">${esc(LEVEL_NAMEN[l])}</button>`).join('')}</div>
     <div id="tag-chips">
-      ${gruppen.map((g) => {
+      ${gruppen.map((g, gi) => {
         const tags = Object.entries(S.tags).filter(([, t]) => t.group === g);
         if (!tags.length) return '';
-        return `<div class="chips"><span class="chip gruppe">${esc(g)}</span>${tags.map(([id, t]) =>
-          `<button class="chip ${f.tags.has(+id) ? 'aktiv' : ''}" data-tag="${id}">${esc(t.label)}</button>`).join('')}</div>`;
+        const aktiv = tags.filter(([id]) => f.tags.has(+id)).length;
+        const offen = aktiv > 0 ? '' : ' hidden';
+        return `<div class="gruppe-box">
+          <button class="gruppe-kopf" data-gruppe="${esc(g)}">
+            <span class="grow">${esc(g)}${aktiv ? ` <span class="badge">${aktiv}</span>` : ''}</span>
+            <span class="pfeil${offen ? '' : ' offen'}">›</span>
+          </button>
+          <div class="chips gruppe-inhalt${offen}">${tags.map(([id, t]) =>
+            `<button class="chip ${f.tags.has(+id) ? 'aktiv' : ''}" data-tag="${id}">${esc(t.label)}</button>`).join('')}</div>
+        </div>`;
       }).join('')}
     </div>
     <div class="zeile"><span class="muted klein" id="treffer"></span>
@@ -234,6 +309,11 @@ function viewBibliothek() {
     <div class="karte" id="liste"></div>`;
   const abbrechen = document.getElementById('picker-abbrechen');
   if (abbrechen) abbrechen.onclick = () => { S._picker = null; viewBibliothek(); };
+  $app().querySelectorAll('.gruppe-kopf').forEach((b) => b.onclick = () => {
+    const inhalt = b.parentElement.querySelector('.gruppe-inhalt');
+    inhalt.classList.toggle('hidden');
+    b.querySelector('.pfeil').classList.toggle('offen');
+  });
   document.getElementById('suche').oninput = (e) => { f.q = e.target.value; trefferListe(); };
   document.getElementById('filter-reset').onclick = () => {
     f.q = ''; f.level.clear(); f.tags.clear();
@@ -302,10 +382,19 @@ function uebungModal(u) {
     ${u.coaching && Object.keys(u.coaching).length ? `
       <h3>Coaching</h3>
       ${roh(Object.entries(u.coaching).map(([k, v]) => `<p><strong>${esc(k)}:</strong> ${esc(v)}</p>`).join(''))}` : ''}
-    ${(u.bild || u.video) ? `<div class="kein-druck mt">
-      <a class="btn sekundaer" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener"
-         href="${esc(augehend(u.bild || u.video))}">Skizze/Video auf clubcorner.ch öffnen</a>
-      <p class="muted klein">Die SFV-Medien sind login-geschützt – einmalig auf clubcorner.ch anmelden; Safari bleibt danach angemeldet.</p></div>` : ''}
+    ${(u.bild || u.video) ? roh(`<div class="kein-druck mt">
+      ${u.bild ? `<div class="media-box">
+        <img class="sfv-bild" src="${esc(augehend(u.bild))}" alt="Übungsskizze">
+        <p class="media-fallback hidden muted klein">Die Skizze ist login-geschützt und lässt sich hier nicht direkt anzeigen.
+        Öffne sie einmalig über den Link unten – danach bleibt Safari angemeldet.</p>
+      </div>` : ''}
+      <div class="zeile mt">
+        ${u.bild ? `<a class="btn sekundaer" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener"
+           href="${esc(augehend(u.bild))}">Skizze auf clubcorner.ch</a>` : ''}
+        ${u.video ? `<a class="btn sekundaer" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener"
+           href="${esc(augehend(u.video))}">Video auf clubcorner.ch</a>` : ''}
+      </div>
+      <p class="muted klein">Die SFV-Medien sind login-geschützt – einmalig auf clubcorner.ch anmelden; Safari bleibt danach angemeldet.</p></div>`) : ''}
     <h3>Zu Training hinzufügen</h3>
     ${trs.length ? roh(`<select id="u-ziel">${trs.map((t) => {
       const team = teams().find((x) => x.id === t.teamId);
@@ -316,6 +405,12 @@ function uebungModal(u) {
       <button class="sekundaer" id="u-merk">Merkliste</button>
     </div>`) : roh('<p class="muted klein">Lege zuerst ein Training an.</p>')}`);
   document.getElementById('m-zu').onclick = schliessen;
+  const bild = document.querySelector('#modal-root img.sfv-bild');
+  if (bild) bild.onerror = () => {
+    const box = bild.closest('.media-box');
+    box.querySelector('.media-fallback').classList.remove('hidden');
+    bild.remove();
+  };
   const hinzu = document.getElementById('u-hinzu');
   if (hinzu) hinzu.onclick = () => {
     const id = document.getElementById('u-ziel').value;
@@ -601,41 +696,7 @@ function kickstartUebernehmen(nr) {
 
 /* ----- Jahresplan ----- */
 
-function viewJahresplan() {
-  const ts = teams();
-  if (!ts.length) { $app().innerHTML = '<h2>Jahresplanung</h2><p class="leer">Lege zuerst ein Team an.</p>'; return; }
-  if (!S.jahrTeamId) S.jahrTeamId = ts[0].id;
-  const plan = jahresplan().filter((p) => p.teamId === S.jahrTeamId)
-    .sort((a, b) => (a.von || '').localeCompare(b.von || ''));
-  $app().innerHTML = `
-    <h2>Jahresplanung</h2>
-    <div class="zeile">
-      <select id="jahr-team" style="flex:1">${ts.map((t) =>
-        `<option value="${t.id}" ${t.id === S.jahrTeamId ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select>
-    </div>
-    <div class="zeile mt"><button id="phase-neu">+ Phase hinzufügen</button></div>
-    ${plan.length ? plan.map((p) => `
-      <div class="karte">
-        <div class="zeile"><strong class="grow">${esc(p.phase)}</strong>
-          <span class="badge">${esc(p.von || '?')} – ${esc(p.bis || '?')}</span></div>
-        ${p.ziel ? `<p><strong>Ziel:</strong> ${esc(p.ziel)}</p>` : ''}
-        ${p.schwerpunkte ? `<p class="klein muted">${esc(p.schwerpunkte)}</p>` : ''}
-        <div class="zeile">
-          <button class="mini sekundaer" data-ph-edit="${p.id}">Bearbeiten</button>
-          <button class="mini gefahr rechts" data-ph-del="${p.id}">Löschen</button>
-        </div>
-      </div>`).join('') : '<p class="leer">Noch keine Phasen. Plane z.B.: Vorbereitung, Herbstmeisterschaft, Winterpause, Frühjahr, Cup, Saisonende.</p>'}`;
-  document.getElementById('jahr-team').onchange = (e) => { S.jahrTeamId = e.target.value; render(); };
-  document.getElementById('phase-neu').onclick = () => phaseModal();
-  $app().querySelectorAll('[data-ph-edit]').forEach((b) => b.onclick = () =>
-    phaseModal(jahresplan().find((p) => p.id === b.dataset.phEdit)));
-  $app().querySelectorAll('[data-ph-del]').forEach((b) => b.onclick = () => {
-    saveJahresplan(jahresplan().filter((p) => p.id !== b.dataset.phDel));
-    render();
-  });
-}
-
-function phaseModal(phase) {
+function phaseModal(phase, teamId) {
   modal(html`
     <div class="kopf"><h3>${phase ? 'Phase bearbeiten' : 'Phase hinzufügen'}</h3>
       <button class="mini sekundaer rechts" id="m-zu">Schliessen</button></div>
@@ -656,7 +717,7 @@ function phaseModal(phase) {
     if (!name) { toast('Bitte Phase benennen'); return; }
     const data = {
       id: phase ? phase.id : SB.store.uid(),
-      teamId: S.jahrTeamId,
+      teamId: phase ? phase.teamId : teamId,
       phase: name,
       von: document.getElementById('p-von').value,
       bis: document.getElementById('p-bis').value,
@@ -668,29 +729,9 @@ function phaseModal(phase) {
     if (i >= 0) all[i] = data; else all.push(data);
     saveJahresplan(all);
     schliessen();
+    renderPlanListe(data.teamId);
     render();
   };
-}
-
-/* ----- Schemas ----- */
-
-function viewSchemas() {
-  $app().innerHTML = `
-    <h2>Trainingsschemas</h2>
-    ${Object.entries(S.schemas).map(([k, v]) => `
-      <div class="karte">
-        <h3>${esc(v.name)}</h3>
-        <p class="muted klein">${esc(v.gesamt)} · Stufen: ${esc(v.stufen.join(', '))}</p>
-        ${v.teile.map((t) => `
-          <div class="teil"><div class="zeile"><strong class="grow">${esc(t.name)}</strong>
-          <span class="badge">${esc(t.dauer || '')}</span></div>
-          <p class="klein">${esc(t.beschreibung || '')}</p></div>`).join('')}
-        <p class="muted klein">Quelle: ${esc(v.quelle || '')}</p>
-      </div>`).join('')}
-    <h2>Kickstart-Originaltext</h2>
-    ${Object.entries(S.kickstartSchemas).map(([k, v]) => `
-      <div class="karte"><h3>${k === 'kinderfussball' ? 'Kinderfussball' : 'Jugendfussball'}</h3>
-      <pre class="klein" style="white-space:pre-wrap">${esc(v)}</pre></div>`).join('')}`;
 }
 
 /* ----- Einstellungen / Teilen / Import ----- */
@@ -742,7 +783,18 @@ function viewEinstellungen() {
       <h3>Installation auf dem iPhone</h3>
       <p class="klein">Diese App in Safari öffnen → <strong>Teilen</strong> → <strong>Zum Home-Bildschirm</strong>.
       Danach startet sie wie eine normale App – auch offline.</p>
-    </div>`;
+    </div>
+    <h2>Trainingsschemas</h2>
+    ${Object.entries(S.schemas).map(([k, v]) => `
+      <div class="karte">
+        <h3>${esc(v.name)}</h3>
+        <p class="muted klein">${esc(v.gesamt)} · Stufen: ${esc(v.stufen.join(', '))}</p>
+        ${v.teile.map((t) => `
+          <div class="teil"><div class="zeile"><strong class="grow">${esc(t.name)}</strong>
+          <span class="badge">${esc(t.dauer || '')}</span></div>
+          <p class="klein">${esc(t.beschreibung || '')}</p></div>`).join('')}
+        <p class="muted klein">Quelle: ${esc(v.quelle || '')}</p>
+      </div>`).join('')}`;
   document.getElementById('s-link-neu').onclick = () => {
     document.getElementById('s-links').insertAdjacentHTML('beforeend', `<div class="zeile" style="margin:4px 0">
       <input type="text" class="l-label" style="flex:0 0 38%" placeholder="Bezeichnung">

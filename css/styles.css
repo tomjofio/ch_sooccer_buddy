@@ -134,6 +134,45 @@ label.feld span { display: block; font-size: 0.82rem; color: var(--muted); margi
 
 .badge.level { background: #fdf3d7; color: #7a5c00; }
 
+.badge.phase-aktiv { background: var(--gruen); color: #fff; }
+
+.gruppe-box { margin: 2px 0; }
+
+.gruppe-kopf {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 6px;
+  background: #eef3ef;
+  border: 1px solid var(--linie);
+  border-radius: 9px;
+  padding: 8px 12px;
+  margin-top: 6px;
+  color: var(--gruen-dunkel);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.gruppe-kopf .pfeil {
+  transition: transform 0.15s;
+  display: inline-block;
+  color: var(--muted);
+}
+
+.gruppe-kopf .pfeil.offen { transform: rotate(90deg); }
+
+.gruppe-inhalt { padding: 4px 2px 2px; }
+
+.gruppe-inhalt.hidden { display: none; }
+
+.media-box img.sfv-bild {
+  max-width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--linie);
+  background: #fff;
+}
+
 .uebung-item {
   border-bottom: 1px solid var(--linie);
   padding: 10px 2px;
