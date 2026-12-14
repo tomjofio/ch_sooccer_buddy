@@ -1,9 +1,10 @@
-const CACHE = 'soccerbuddy-v1';
+const CACHE = 'soccerbuddy-v2';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './css/styles.css',
+  './js/core.js',
   './js/db.js',
   './js/app.js',
   './assets/icon-180.png',

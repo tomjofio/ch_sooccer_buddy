@@ -29,3 +29,7 @@ SB.download = function (filename, text, mime) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 };
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = SB;
+}
