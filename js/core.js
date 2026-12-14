@@ -9,7 +9,20 @@ const SB_CORE = {
   TEIL_TAG: { einleitung: 268, hauptteil: 269, ausklang: 270 },
 
   esc(s) {
-    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  },
+
+  roh(s) {
+    return { __roh: true, text: s };
+  },
+
+  html(strings, ...values) {
+    return strings.reduce((out, s, i) => {
+      const v = values[i];
+      if (v === undefined) return out + s;
+      const t = v && v.__roh ? v.text : SB_CORE.esc(String(v));
+      return out + s + t;
+    }, '');
   },
 
   enthaeltAlle(set, iter) {

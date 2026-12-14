@@ -15,6 +15,8 @@ const S = {
 };
 
 const esc = SB_CORE.esc;
+const roh = SB_CORE.roh;
+const html = SB_CORE.html.bind(SB_CORE);
 const enthaeltAlle = SB_CORE.enthaeltAlle;
 const trainingDauer = SB_CORE.trainingDauer;
 const standardTagFuerTeil = SB_CORE.standardTagFuerTeil;
@@ -68,10 +70,6 @@ function tagGroup(id) { return (S.tags[id] || {}).group || ''; }
 /* ---------- UI-Helfer ---------- */
 
 const $app = () => document.getElementById('app');
-
-function html(strings, ...values) {
-  return strings.reduce((out, s, i) => out + s + (values[i] === undefined ? '' : esc(String(values[i]))), '');
-}
 
 function toast(msg) {
   const t = document.getElementById('toast');
@@ -166,17 +164,17 @@ function teamModal(team) {
     <label class="feld"><span>Stufe / Kategorie</span>
       <input type="text" id="t-stufe" value="${team ? esc(team.stufe || '') : ''}" placeholder="z.B. F-Junioren oder 4. Liga"></label>
     <label class="feld"><span>Trainingsschema</span>
-      <select id="t-schema">${Object.entries(sc).map(([k, v]) =>
-        `<option value="${k}" ${team && team.schema === k ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></label>
+      <select id="t-schema">${roh(Object.entries(sc).map(([k, v]) =>
+        `<option value="${k}" ${team && team.schema === k ? 'selected' : ''}>${esc(v.name)}</option>`).join(''))}</select></label>
     <label class="feld"><span>Notizen</span>
       <textarea id="t-notiz" placeholder="Trainingszeit, Platz, …">${team ? esc(team.notizen || '') : ''}</textarea></label>
     <h3>Externe Links</h3>
     <div id="t-links">
-      ${(team && team.links ? team.links : []).map((l) => `
+      ${roh((team && team.links ? team.links : []).map((l) => `
         <div class="zeile" style="margin:4px 0">
           <input type="text" class="l-label" style="flex:0 0 38%" value="${esc(l.label || '')}" placeholder="Bezeichnung">
           <input type="url" class="l-url" value="${esc(l.url)}" placeholder="https://…">
-        </div>`).join('')}
+        </div>`).join(''))}
     </div>
     <button class="mini sekundaer" id="t-link-neu">+ Link</button>
     <div class="zeile mt"><button id="t-save" class="grow">Speichern</button></div>`);
@@ -297,26 +295,26 @@ function uebungModal(u) {
     <div class="kopf"><h3>${esc(u.titel || 'Übung')}</h3>
       <button class="mini sekundaer rechts kein-druck" id="m-zu">Schliessen</button></div>
     ${u.dauer ? `<p class="badge">${esc(u.dauer)}</p>` : ''}
-    ${(u.level || []).map((l) => `<span class="badge level">${esc(LEVEL_NAMEN[l])}</span>`).join('')}
-    ${(u.badges || []).map((b) => `<span class="badge">${esc(b)}</span>`).join('')}
+    ${roh((u.level || []).map((l) => `<span class="badge level">${esc(LEVEL_NAMEN[l])}</span>`).join(''))}
+    ${roh((u.badges || []).map((b) => `<span class="badge">${esc(b)}</span>`).join(''))}
     ${u.beschreibung ? `<h3>Übung</h3><p>${esc(u.beschreibung)}</p>` : ''}
     ${u.organisation ? `<h3>Organisation</h3><p>${esc(u.organisation)}</p>` : ''}
     ${u.coaching && Object.keys(u.coaching).length ? `
       <h3>Coaching</h3>
-      ${Object.entries(u.coaching).map(([k, v]) => `<p><strong>${esc(k)}:</strong> ${esc(v)}</p>`).join('')}` : ''}
+      ${roh(Object.entries(u.coaching).map(([k, v]) => `<p><strong>${esc(k)}:</strong> ${esc(v)}</p>`).join(''))}` : ''}
     ${(u.bild || u.video) ? `<div class="kein-druck mt">
       <a class="btn sekundaer" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener"
          href="${esc(augehend(u.bild || u.video))}">Skizze/Video auf clubcorner.ch öffnen</a>
       <p class="muted klein">Die SFV-Medien sind login-geschützt – einmalig auf clubcorner.ch anmelden; Safari bleibt danach angemeldet.</p></div>` : ''}
     <h3>Zu Training hinzufügen</h3>
-    ${trs.length ? `<select id="u-ziel">${trs.map((t) => {
+    ${trs.length ? roh(`<select id="u-ziel">${trs.map((t) => {
       const team = teams().find((x) => x.id === t.teamId);
       return `<option value="${t.id}">${esc((team ? team.name + ' · ' : '') + (t.titel || '') + ' ' + (t.datum || ''))}</option>`;
     }).join('')}</select>
     <div class="zeile mt kein-druck">
       <button id="u-hinzu">Hinzufügen</button>
       <button class="sekundaer" id="u-merk">Merkliste</button>
-    </div>` : '<p class="muted klein">Lege zuerst ein Training an.</p>'}`);
+    </div>`) : roh('<p class="muted klein">Lege zuerst ein Training an.</p>')}`);
   document.getElementById('m-zu').onclick = schliessen;
   const hinzu = document.getElementById('u-hinzu');
   if (hinzu) hinzu.onclick = () => {
@@ -391,15 +389,15 @@ function trainingModal(training) {
     <div class="kopf"><h3>Neues Training</h3>
       <button class="mini sekundaer rechts" id="m-zu">Schliessen</button></div>
     <label class="feld"><span>Team</span>
-      <select id="tr-team">${teams().map((t) =>
-        `<option value="${t.id}" ${t.id === (team && team.id) ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>
+      <select id="tr-team">${roh(teams().map((t) =>
+        `<option value="${t.id}" ${t.id === (team && team.id) ? 'selected' : ''}>${esc(t.name)}</option>`).join(''))}</select></label>
     <label class="feld"><span>Datum</span>
       <input type="date" id="tr-datum" value="${new Date().toISOString().slice(0, 10)}"></label>
     <label class="feld"><span>Titel / Schwerpunkt</span>
       <input type="text" id="tr-titel" placeholder="z.B. Passspiel"></label>
     <label class="feld"><span>Trainingsschema</span>
-      <select id="tr-schema">${Object.entries(sc).map(([k, v]) =>
-        `<option value="${k}" ${team && team.schema === k ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></label>
+      <select id="tr-schema">${roh(Object.entries(sc).map(([k, v]) =>
+        `<option value="${k}" ${team && team.schema === k ? 'selected' : ''}>${esc(v.name)}</option>`).join(''))}</select></label>
     <div class="zeile mt"><button id="tr-save" class="grow">Anlegen</button></div>`);
   document.getElementById('m-zu').onclick = schliessen;
   document.getElementById('tr-save').onclick = () => {
@@ -563,13 +561,13 @@ function kickstartModal() {
     <div class="kopf"><h3>Kickstart-Vorlagen</h3>
       <button class="mini sekundaer rechts" id="m-zu">Schliessen</button></div>
     <p class="muted klein">16 fertige Trainingseinheiten aus der SFV-Broschüre «Kickstart – Trainingsplanung Kinder- und Jugendfussball».</p>
-    ${S.kickstart.map((u) => `
+    ${roh(S.kickstart.map((u) => `
       <div class="karte">
         <div class="zeile"><strong class="grow">TE ${u.nr}: ${esc(u.titel)}</strong>
         <span class="badge">${esc(u.bereich)}</span></div>
         ${u.kategorie ? `<p class="muted klein">${esc(u.kategorie)}</p>` : ''}
         <button class="mini" data-kick="${u.nr}">Als Training übernehmen</button>
-      </div>`).join('')}`);
+      </div>`).join(''))}`);
   document.getElementById('m-zu').onclick = schliessen;
   document.querySelectorAll('#modal-root [data-kick]').forEach((b) => b.onclick = () => {
     kickstartUebernehmen(+b.dataset.kick);
