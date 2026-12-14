@@ -1,4 +1,4 @@
-const CACHE = 'soccerbuddy-v6';
+const CACHE = 'soccerbuddy-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const ASSETS = [
   './data/sfv_tags.json',
   './data/schemas.json',
   './data/schemas_kickstart.json',
+  './data/sfv_bilder.json',
   './data/kickstart_einheiten.json'
 ];
 
