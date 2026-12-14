@@ -1,0 +1,334 @@
+{
+ "201": {
+  "group": "Master SFV",
+  "label": "Basis TA"
+ },
+ "202": {
+  "group": "Master SFV",
+  "label": "Entwicklung TA"
+ },
+ "203": {
+  "group": "Master SFV",
+  "label": "Strategie Team"
+ },
+ "204": {
+  "group": "Spielphase / Taktik",
+  "label": "Wir haben den Ball"
+ },
+ "205": {
+  "group": "Spielphase / Taktik",
+  "label": "Duelle"
+ },
+ "206": {
+  "group": "Spielphase / Taktik",
+  "label": "Überzahl nutzen"
+ },
+ "207": {
+  "group": "Spielphase / Taktik",
+  "label": "Doppelpass / Hinterlaufen"
+ },
+ "208": {
+  "group": "Spielphase / Taktik",
+  "label": "Dreieck / Rhombus bilden"
+ },
+ "209": {
+  "group": "Spielphase / Taktik",
+  "label": "Abschluss über Seiten"
+ },
+ "210": {
+  "group": "Spielphase / Taktik",
+  "label": "Abschluss durch Mitte"
+ },
+ "211": {
+  "group": "Spielphase / Taktik",
+  "label": "Kombinationsspiel"
+ },
+ "212": {
+  "group": "Spielphase / Taktik",
+  "label": "Spielaufbau in eigener Feldhälfte"
+ },
+ "213": {
+  "group": "Spielphase / Taktik",
+  "label": "Standardsituationen"
+ },
+ "214": {
+  "group": "Spielphase / Taktik",
+  "label": "Wir haben den Ball nicht"
+ },
+ "215": {
+  "group": "Spielphase / Taktik",
+  "label": "Duelle"
+ },
+ "216": {
+  "group": "Spielphase / Taktik",
+  "label": "In Unterzahl verteidigen"
+ },
+ "217": {
+  "group": "Spielphase / Taktik",
+  "label": "In Gleichzahl verteidigen"
+ },
+ "218": {
+  "group": "Spielphase / Taktik",
+  "label": "Zusammenarbeit Verteidigung – Mittelfeld"
+ },
+ "219": {
+  "group": "Spielphase / Taktik",
+  "label": "Zusammenarbeit Mittelfeld – Sturm"
+ },
+ "220": {
+  "group": "Spielphase / Taktik",
+  "label": "Pressing"
+ },
+ "221": {
+  "group": "Spielphase / Taktik",
+  "label": "Tiefes Verteidigen"
+ },
+ "222": {
+  "group": "Spielphase / Taktik",
+  "label": "Standardsituationen"
+ },
+ "223": {
+  "group": "Spielphase / Taktik",
+  "label": "Umschalten off-def"
+ },
+ "224": {
+  "group": "Spielphase / Taktik",
+  "label": "Neuorientierung"
+ },
+ "225": {
+  "group": "Spielphase / Taktik",
+  "label": "Das Tor verteidigen nach Ballverlust"
+ },
+ "226": {
+  "group": "Spielphase / Taktik",
+  "label": "Gegenpressing"
+ },
+ "227": {
+  "group": "Spielphase / Taktik",
+  "label": "Pressing oder fallen lassen"
+ },
+ "228": {
+  "group": "Spielphase / Taktik",
+  "label": "Umschalten def-off"
+ },
+ "229": {
+  "group": "Spielphase / Taktik",
+  "label": "Neuorientierung"
+ },
+ "230": {
+  "group": "Spielphase / Taktik",
+  "label": "Schneller Gegenangriff"
+ },
+ "231": {
+  "group": "Spielphase / Taktik",
+  "label": "Weg zum Tor oder Ballsicherung"
+ },
+ "232": {
+  "group": "Technik",
+  "label": "Ballführen"
+ },
+ "233": {
+  "group": "Technik",
+  "label": "Dribbling, Finten"
+ },
+ "234": {
+  "group": "Technik",
+  "label": "Ballkontrolle/Pass"
+ },
+ "235": {
+  "group": "Technik",
+  "label": "Torschuss"
+ },
+ "236": {
+  "group": "Technik",
+  "label": "Kopfball"
+ },
+ "237": {
+  "group": "Technik",
+  "label": "Ballhandling"
+ },
+ "238": {
+  "group": "Kondition",
+  "label": "Ermüdungsresistenz"
+ },
+ "239": {
+  "group": "Kondition",
+  "label": "Integrierte Form"
+ },
+ "240": {
+  "group": "Kondition",
+  "label": "Isolierte Form"
+ },
+ "241": {
+  "group": "Kondition",
+  "label": "Explosivität"
+ },
+ "242": {
+  "group": "Kondition",
+  "label": "Beschleunigung / Richtungswechsel"
+ },
+ "243": {
+  "group": "Kondition",
+  "label": "Sprünge"
+ },
+ "244": {
+  "group": "Kondition",
+  "label": "Stabilität"
+ },
+ "245": {
+  "group": "Kondition",
+  "label": "Zweikämpfe"
+ },
+ "246": {
+  "group": "Kondition",
+  "label": "Koordination"
+ },
+ "247": {
+  "group": "Kondition",
+  "label": "Kräftigung"
+ },
+ "248": {
+  "group": "Kondition",
+  "label": "Prävention, Beweglichkeit"
+ },
+ "249": {
+  "group": "Mental",
+  "label": "Selbstbewusstsein"
+ },
+ "250": {
+  "group": "Mental",
+  "label": "Engagement"
+ },
+ "251": {
+  "group": "Mental",
+  "label": "Emotionen"
+ },
+ "252": {
+  "group": "Mental",
+  "label": "Konzentration"
+ },
+ "253": {
+  "group": "Mental",
+  "label": "Kommunikation"
+ },
+ "254": {
+  "group": "Mental",
+  "label": "Flexibilität"
+ },
+ "255": {
+  "group": "Spielkreise",
+  "label": "1:1 - 3:3"
+ },
+ "256": {
+  "group": "Spielkreise",
+  "label": "4:4 - 7:7"
+ },
+ "257": {
+  "group": "Spielkreise",
+  "label": "8:8 - 11:11"
+ },
+ "258": {
+  "group": "Kinderfussball",
+  "label": "Fussball spielen lernen"
+ },
+ "259": {
+  "group": "Kinderfussball",
+  "label": "Tore erzielen"
+ },
+ "260": {
+  "group": "Kinderfussball",
+  "label": "Tore alleine vorbereiten"
+ },
+ "261": {
+  "group": "Kinderfussball",
+  "label": "Tore gemeinsam vorbereiten"
+ },
+ "262": {
+  "group": "Kinderfussball",
+  "label": "Vielseitigkeit erleben"
+ },
+ "263": {
+  "group": "Kinderfussball",
+  "label": "Mutig und stark"
+ },
+ "264": {
+  "group": "Kinderfussball",
+  "label": "Flink und wendig"
+ },
+ "265": {
+  "group": "Kinderfussball",
+  "label": "Rhythmisch und geschickt"
+ },
+ "266": {
+  "group": "Kinderfussball",
+  "label": "Fussball spielen"
+ },
+ "267": {
+  "group": "Spezialtraining",
+  "label": "Torhütertraining"
+ },
+ "268": {
+  "group": "Trainingsteil",
+  "label": "Einleitung"
+ },
+ "269": {
+  "group": "Trainingsteil",
+  "label": "Hauptteil"
+ },
+ "270": {
+  "group": "Trainingsteil",
+  "label": "Ausklang"
+ },
+ "271": {
+  "group": "Typ",
+  "label": "Spiel"
+ },
+ "272": {
+  "group": "Typ",
+  "label": "Übung"
+ },
+ "273": {
+  "group": "Form",
+  "label": "Analytisch"
+ },
+ "274": {
+  "group": "Form",
+  "label": "Ganzheitlich"
+ },
+ "275": {
+  "group": "Form",
+  "label": "Freies Spiel"
+ },
+ "276": {
+  "group": "Intensität",
+  "label": "Hoch"
+ },
+ "277": {
+  "group": "Intensität",
+  "label": "Mittel"
+ },
+ "278": {
+  "group": "Intensität",
+  "label": "Tief"
+ },
+ "279": {
+  "group": "Untergrund",
+  "label": "Halle"
+ },
+ "280": {
+  "group": "Untergrund",
+  "label": "Rasen"
+ },
+ "281": {
+  "group": "Feldgrösse",
+  "label": "1/1 Feld"
+ },
+ "282": {
+  "group": "Feldgrösse",
+  "label": "1/2 Feld"
+ },
+ "283": {
+  "group": "Feldgrösse",
+  "label": "1/4 Feld"
+ }
+}

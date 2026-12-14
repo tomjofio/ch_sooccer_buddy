@@ -1,0 +1,40 @@
+{
+  "kifu": {
+    "name": "Kinderfussball (KiFu)",
+    "stufen": ["Bambini", "G / FF-7", "F / FF-9", "E / FF-11"],
+    "gesamt": "75-90 Min.",
+    "teile": [
+      { "key": "auffangen", "name": "Auffangen", "dauer": "offen", "beschreibung": "Freies Kleinfeldspiel in geordnetem Rahmen, bevor alle da sind. Kleine Spiele wie 3:3 auf Kleinfeldern." },
+      { "key": "einleitung", "name": "Einleitung", "dauer": "10-15'", "beschreibung": "Jedem Kind ein eigener Ball: individuelles Ballgefühl durch möglichst viele Ballkontakte. Bei den Kleinsten als Geschichte verpackt, ältere Kinder: Fang-, Lauf- und Orientierungsspiele." },
+      { "key": "spielen-lernen", "name": "Hauptteil: Fussball spielen lernen", "dauer": "20-25'", "beschreibung": "Ballfertigkeit und Spielintelligenz: Dribbling, Passen/Ballkontrolle, Finten, Torabschluss. Hohe Bewegungszeit, viele Ballkontakte, erfolgreiche Aktionen." },
+      { "key": "vielseitigkeit", "name": "Hauptteil: Vielseitigkeit erleben", "dauer": "15-20'", "beschreibung": "Spiel- und Bewegungsgrundformen für ein fussballergänzendes Bewegungsrepertoire. Regelmässig einsetzen für Ganzheitlichkeit." },
+      { "key": "spielen", "name": "Hauptteil: Fussball spielen", "dauer": "10-15'", "beschreibung": "Kleinfeldspiel 3:3 und grössere Spielformen mit beidseitigen Toren – das Spiel als Höhepunkt und Lernort." },
+      { "key": "ausklang", "name": "Ausklang", "dauer": "10'", "beschreibung": "Ruhige Abschlussform, gemeinsam aufräumen, kurzer Abschlusskreis." }
+    ],
+    "quelle": "SFV Manual Kinderfussball + SFV Kickstart Broschüre, Trainingsschema Kinderfussball"
+  },
+  "jufu": {
+    "name": "Jugendfussball (JuFu)",
+    "stufen": ["D-Junioren", "C-Junioren", "B-Junioren", "A-Junioren"],
+    "gesamt": "90 Min.",
+    "teile": [
+      { "key": "aufwaermen", "name": "Einstieg: Aufwärmen", "dauer": "15-20'", "beschreibung": "Spielerische Aufwärmformen, idealerweise bereits auf den Hauptteil vorbereitend." },
+      { "key": "explosivitaet", "name": "Einstieg: Explosivität (optional)", "dauer": "10'", "beschreibung": "Sprin­tkraft, Sprünge, Schnelligkeit – kurz und intensiv, gut eingewärmt." },
+      { "key": "spiel", "name": "Einstieg: Spiel", "dauer": "15-20'", "beschreibung": "Freie oder geführte Spielform als Einstieg oder Übergang zum Hauptteil." },
+      { "key": "hauptteil", "name": "Hauptteil: Spielformen und unterstützende Übungen", "dauer": "30-45'", "beschreibung": "Inhalte gut aufeinander abgestimmt, roter Faden von Einstieg über Hauptteil zum Abschluss. Weniger ist mehr: wenige Formen, stetig variiert." },
+      { "key": "abschluss", "name": "Abschluss: Ausklang", "dauer": "5-10'", "beschreibung": "Ruhige Form, Dehnen, gemeinsamer Abschluss." }
+    ],
+    "quelle": "SFV Kickstart Broschüre, Trainingsschema Jugendfussball"
+  },
+  "aktiv": {
+    "name": "Erwachsenenfussball (Aktiv)",
+    "stufen": ["2. Liga", "3. Liga", "4. Liga", "5. Liga", "Senioren", "Veteranen"],
+    "gesamt": "90 Min.",
+    "teile": [
+      { "key": "einleitung", "name": "Einleitung", "dauer": "15-20'", "beschreibung": "Aufwärmen, Mobilisation, Ballgefühl ( Übungen mit Tag «Einleitung»)." },
+      { "key": "hauptteil", "name": "Hauptteil", "dauer": "55-65'", "beschreibung": "Schwerpunkt gemäss Wochenziel: Technik, Taktik, Kondition oder Standards. Übungen mit Tag «Hauptteil»." },
+      { "key": "ausklang", "name": "Ausklang", "dauer": "10-15'", "beschreibung": "Cool-down, Dehnen, kurze Teamansprache. Übungen mit Tag «Ausklang»." }
+    ],
+    "quelle": "Struktur gemäss SFV Übungsbibliothek (Tags Trainingsteil: Einleitung / Hauptteil / Ausklang)"
+  }
+}

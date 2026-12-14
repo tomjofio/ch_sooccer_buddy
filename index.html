@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SoccerBuddy">
+<meta name="theme-color" content="#0a5c36">
+<title>SoccerBuddy – Fussballtraining planen</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <h1 id="app-title">SoccerBuddy</h1>
+  <nav class="tabs" id="main-nav">
+    <button data-view="teams" class="active">Teams</button>
+    <button data-view="bibliothek">Übungen</button>
+    <button data-view="trainings">Training</button>
+    <button data-view="jahresplan">Jahr</button>
+    <button data-view="schemas">Schemas</button>
+    <button data-view="einstellungen">Mehr</button>
+  </nav>
+</header>
+
+<main id="app"></main>
+
+<div id="modal-root" class="hidden"></div>
+<div id="toast" class="hidden"></div>
+
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
