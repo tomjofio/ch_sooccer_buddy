@@ -9,8 +9,7 @@ import sys
 import time
 from pathlib import Path
 from urllib.parse import unquote, urlparse
-
-import requests
+from urllib.request import Request, build_opener
 
 ROOT = Path(__file__).resolve().parent.parent
 BILDER_ORDNER = ROOT / "assets" / "sfv"
@@ -32,8 +31,7 @@ def main():
     alt = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else {}
     manifest = dict(alt)
     ok, fehler = 0, []
-    sitzung = requests.Session()
-    sitzung.headers.update(HEADER)
+    oeffner = build_opener()
     for i, pfad in enumerate(pfade, 1):
         lokal = manifest.get(pfad)
         if lokal and (ROOT / lokal).exists() and (ROOT / lokal).stat().st_size > 0:
@@ -41,11 +39,13 @@ def main():
         name = "sfv_" + datei_name(pfad)
         ziel = BILDER_ORDNER / name
         try:
-            antwort = sitzung.get(BASIS + pfad, timeout=30)
-            antwort.raise_for_status()
-            if not antwort.headers.get("content-type", "").startswith("image/"):
-                raise ValueError("kein Bild: " + antwort.headers.get("content-type", "?"))
-            ziel.write_bytes(antwort.content)
+            anfrage = Request(BASIS + pfad, headers=HEADER)
+            with oeffner.open(anfrage, timeout=30) as antwort:
+                typ = antwort.headers.get("content-type", "")
+                daten = antwort.read()
+            if not typ.startswith("image/"):
+                raise ValueError("kein Bild: " + typ)
+            ziel.write_bytes(daten)
             manifest[pfad] = "assets/sfv/" + name
             ok += 1
         except Exception as exc:
