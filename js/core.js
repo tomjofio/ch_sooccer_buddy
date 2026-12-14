@@ -35,16 +35,16 @@ const SB_CORE = {
   },
 
   standardTagFuerTeil(key) {
-    if (/einleitung|aufw|einstieg|auffangen/i.test(key)) return this.TEIL_TAG.einleitung;
-    if (/ausklang|abschluss/i.test(key)) return this.TEIL_TAG.ausklang;
-    return this.TEIL_TAG.hauptteil;
+    if (/einleitung|aufw|einstieg|auffangen/i.test(key)) return SB_CORE.TEIL_TAG.einleitung;
+    if (/ausklang|abschluss/i.test(key)) return SB_CORE.TEIL_TAG.ausklang;
+    return SB_CORE.TEIL_TAG.hauptteil;
   },
 
   gefilterteIds(uebungen, { q = '', level = new Set(), tags = new Set() } = {}) {
     const query = q.trim().toLowerCase();
     return uebungen.filter((u) => {
       if (level.size && !u.level.some((l) => level.has(l))) return false;
-      if (tags.size && !this.enthaeltAlle(new Set(u.tags), tags)) return false;
+      if (tags.size && !SB_CORE.enthaeltAlle(new Set(u.tags), tags)) return false;
       if (query) {
         const hay = [u.titel, u.beschreibung, u.organisation, (u.badges || []).join(' '),
           Object.values(u.coaching || {}).join(' ')].join(' ').toLowerCase();

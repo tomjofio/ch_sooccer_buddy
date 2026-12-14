@@ -61,3 +61,14 @@ test('html maskiert Text, roh()-Werte bleiben unmaskiert', () => {
   assert.strictEqual(html`<select>${roh('<option value="kifu">KiFu</option>')}</select>`,
     '<select><option value="kifu">KiFu</option></select>');
 });
+
+test('Funktionen funktionieren auch destrukturiert (ohne this-Bindung)', () => {
+  const { standardTagFuerTeil, gefilterteIds, trainingDauer } = core;
+  assert.strictEqual(standardTagFuerTeil('auffangen'), 268);
+  assert.strictEqual(standardTagFuerTeil('hauptteil'), 269);
+  assert.strictEqual(standardTagFuerTeil('ausklang'), 270);
+  assert.deepStrictEqual(
+    gefilterteIds([{ id: 1, level: [10], tags: [268], titel: 'x', beschreibung: '' }],
+      { tags: new Set([268]) }), [1]);
+  assert.strictEqual(trainingDauer({ teile: [{ uebungen: [{ dauer: '10' }] }] }), 10);
+});
