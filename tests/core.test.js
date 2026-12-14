@@ -95,3 +95,29 @@ test('Fehlermuster: roh() in verschachteltem Template-Literal erzeugt [object Ob
   const falsch = html`${true ? `\n  <h3>Coaching</h3>\n  ${roh('<p>x</p>')}` : ''}`;
   assert.ok(falsch.includes('[object Object]'), 'Dokumentiert das Fehlermuster, das der Scanner in app.js verbietet');
 });
+
+test('uebungVerschieben: ueber Kapitel verschieben', () => {
+  const teile = [
+    { key: 'a', uebungen: [{ id: 1 }, { id: 2 }, { id: 3 }] },
+    { key: 'b', uebungen: [] },
+    { key: 'c', uebungen: [{ id: 4 }] }
+  ];
+  const neu = core.uebungVerschieben(teile, 0, 1, 1, null);
+  assert.deepStrictEqual(neu[1].uebungen, [{ id: 2 }]);
+  assert.deepStrictEqual(neu[0].uebungen, [{ id: 1 }, { id: 3 }]);
+  assert.deepStrictEqual(teile[0].uebungen, [{ id: 1 }, { id: 2 }, { id: 3 }], 'Eingabe bleibt unveraendert');
+});
+
+test('uebungVerschieben: innerhalb eines Kapitels umordnen', () => {
+  const teile = [{ uebungen: [{ id: 1 }, { id: 2 }, { id: 3 }] }];
+  assert.deepStrictEqual(core.uebungVerschieben(teile, 0, 0, 0, 2)[0].uebungen, [{ id: 2 }, { id: 1 }, { id: 3 }]);
+  assert.deepStrictEqual(core.uebungVerschieben(teile, 0, 2, 0, 0)[0].uebungen, [{ id: 3 }, { id: 1 }, { id: 2 }]);
+});
+
+test('uebungVerschieben: gleiche Position und ungueltige Ziele sind No-Op', () => {
+  const teile = [{ uebungen: [{ id: 1 }] }, { uebungen: [] }];
+  assert.strictEqual(core.uebungVerschieben(teile, 0, 0, 0, 0), teile);
+  assert.strictEqual(core.uebungVerschieben(teile, 0, 5, 1, null), teile);
+  assert.strictEqual(core.uebungVerschieben(teile, 0, 0, 9, null), teile);
+  assert.strictEqual(core.uebungVerschieben(null, 0, 0, 1, null), null);
+});

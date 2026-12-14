@@ -18,6 +18,39 @@ SB.store = {
   }
 };
 
+SB.medien = {
+  _db: null,
+  _oeffnen() {
+    if (this._db) return Promise.resolve(this._db);
+    return new Promise((resolve, reject) => {
+      const anfrage = indexedDB.open('soccerbuddy-medien', 1);
+      anfrage.onupgradeneeded = () => {
+        anfrage.result.createObjectStore('bilder');
+      };
+      anfrage.onsuccess = () => {
+        this._db = anfrage.result;
+        resolve(this._db);
+      };
+      anfrage.onerror = () => reject(anfrage.error);
+    });
+  },
+  speichern(schluessel, blob) {
+    return this._oeffnen().then((d) => new Promise((resolve, reject) => {
+      const tx = d.transaction('bilder', 'readwrite');
+      tx.objectStore('bilder').put(blob, schluessel);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    }));
+  },
+  laden(schluessel) {
+    return this._oeffnen().then((d) => new Promise((resolve) => {
+      const anfrage = d.transaction('bilder').objectStore('bilder').get(schluessel);
+      anfrage.onsuccess = () => resolve(anfrage.result || null);
+      anfrage.onerror = () => resolve(null);
+    })).catch(() => null);
+  }
+};
+
 SB.download = function (filename, text, mime) {
   const blob = new Blob([text], { type: mime || 'application/json' });
   const url = URL.createObjectURL(blob);

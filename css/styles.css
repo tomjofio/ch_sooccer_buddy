@@ -204,6 +204,56 @@ details.zusatz summary { cursor: pointer; color: var(--gruen); font-weight: 600;
 
 .listen-eintrag:last-child { border-bottom: 0; }
 
+.griff {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none;
+  padding: 4px 2px;
+  font-size: 1.05rem;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+.griff:active { cursor: grabbing; }
+
+.listen-eintrag.drag-quelle { opacity: 0.4; }
+
+.ghost {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  margin: 0;
+  padding: 6px 10px;
+  background: var(--karte);
+  border: 1px solid var(--gruen);
+  border-radius: 8px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+  opacity: 0.95;
+}
+
+.teil.drag-ziel { outline: 2px dashed var(--gruen); outline-offset: 3px; }
+
+img.thumb {
+  width: 64px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--linie);
+  background: #fff;
+  flex: 0 0 auto;
+}
+
+.chip .chip-x {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0 0 0 4px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
 .leer { color: var(--muted); text-align: center; padding: 26px 10px; }
 
 /* Modal */

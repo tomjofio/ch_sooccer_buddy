@@ -55,13 +55,13 @@ async function ladeBasisdaten() {
   S.kickstartSchemas = kschemas;
 }
 
-function alleUebungen() { return S.lib.concat(eigene().map((u, i) => Object.assign({ eigen: true, id: 'e' + u.id }, u))); }
+function alleUebungen() { return S.lib.concat(eigene().map((u) => Object.assign({}, u, { eigen: true, id: 'e' + u.id }))); }
 
 function uebungNachId(id) {
   const l = S.lib.find((u) => String(u.id) === String(id));
   if (l) return l;
   const e = eigene().find((u) => 'e' + u.id === String(id));
-  return e ? Object.assign({ eigen: true, id: 'e' + e.id }, e) : null;
+  return e ? Object.assign({}, e, { eigen: true, id: 'e' + e.id }) : null;
 }
 
 function tagLabel(id) { return (S.tags[id] || {}).label || String(id); }
@@ -380,19 +380,21 @@ function uebungModal(u) {
     ${u.beschreibung ? roh(`<h3>Übung</h3><p>${esc(u.beschreibung)}</p>`) : ''}
     ${u.organisation ? roh(`<h3>Organisation</h3><p>${esc(u.organisation)}</p>`) : ''}
     ${u.coaching && Object.keys(u.coaching).length ? roh(`<h3>Coaching</h3>` + Object.entries(u.coaching).map(([k, v]) => `<p><strong>${esc(k)}:</strong> ${esc(v)}</p>`).join('')) : ''}
-    ${(u.bild || u.video) ? roh(`<div class="kein-druck mt">
+    ${(u.bild || u.video || u.link) ? roh(`<div class="kein-druck mt">
       ${u.bild ? `<div class="media-box">
-        <img class="sfv-bild" src="${esc(augehend(u.bild))}" alt="Übungsskizze">
+        <img class="sfv-bild" data-bild-key="${esc(u.bild)}" src="${esc(augehend(u.bild))}" alt="Übungsskizze">
         <p class="media-fallback hidden muted klein">Die Skizze ist login-geschützt und lässt sich hier nicht direkt anzeigen.
-        Öffne sie einmalig über den Link unten – danach bleibt Safari angemeldet.</p>
+        Importiere die Skizzen unter «Mehr», oder öffne den Link unten – danach bleibt Safari angemeldet.</p>
       </div>` : ''}
       <div class="zeile mt">
         ${u.bild ? `<a class="btn sekundaer" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener"
            href="${esc(augehend(u.bild))}">Skizze auf clubcorner.ch</a>` : ''}
         ${u.video ? `<a class="btn sekundaer" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener"
            href="${esc(augehend(u.video))}">Video auf clubcorner.ch</a>` : ''}
+        ${u.link ? `<a class="btn sekundaer" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener"
+           href="${esc(augehend(u.link))}">Link öffnen</a>` : ''}
       </div>
-      <p class="muted klein">Die SFV-Medien sind login-geschützt – einmalig auf clubcorner.ch anmelden; Safari bleibt danach angemeldet.</p></div>`) : ''}
+      ${(u.bild || u.video) ? '<p class="muted klein">Die SFV-Medien sind login-geschützt – einmalig auf clubcorner.ch anmelden; Safari bleibt danach angemeldet.</p>' : ''}</div>`) : ''}
     <h3>Zu Training hinzufügen</h3>
     ${trs.length ? roh(`<select id="u-ziel">${trs.map((t) => {
       const team = teams().find((x) => x.id === t.teamId);
@@ -409,6 +411,13 @@ function uebungModal(u) {
     box.querySelector('.media-fallback').classList.remove('hidden');
     bild.remove();
   };
+  if (bild) SB.medien.laden(bild.dataset.bildKey).then((blob) => {
+    if (blob && bild.isConnected) {
+      bild.src = URL.createObjectURL(blob);
+      const hinweis = bild.closest('.media-box').querySelector('.media-fallback');
+      if (hinweis) hinweis.classList.add('hidden');
+    }
+  });
   const hinzu = document.getElementById('u-hinzu');
   if (hinzu) hinzu.onclick = () => {
     const id = document.getElementById('u-ziel').value;
@@ -542,6 +551,8 @@ function viewTraining() {
           ${teil.uebungen.map((u, ui) => {
             const ueb = u.ref === 'custom' ? u.uebung : uebungNachId(u.uebungId);
             return `<div class="listen-eintrag">
+              <button class="griff kein-druck" data-griff="${ti}-${ui}" aria-label="Übung verschieben">⠿</button>
+              ${ueb && ueb.bild ? `<img class="thumb" data-bild-key="${esc(ueb.bild)}" src="${esc(augehend(ueb.bild))}" alt="" loading="lazy">` : ''}
               <div class="grow">
                 <strong>${esc(ueb ? (ueb.titel || 'Übung') : 'Übung (entfernt)')}</strong>
                 <span class="badge">${u.dauer ? esc(u.dauer) + '′' : ''}</span>
@@ -605,6 +616,79 @@ function viewTraining() {
   });
   $app().querySelectorAll('[data-up]').forEach((b) => b.onclick = () => bewegen(t, b.dataset.up, -1));
   $app().querySelectorAll('[data-down]').forEach((b) => b.onclick = () => bewegen(t, b.dataset.down, 1));
+  dndAktivieren(t);
+  $app().querySelectorAll('img.thumb').forEach((img) => {
+    img.onerror = () => img.remove();
+    SB.medien.laden(img.dataset.bildKey).then((blob) => {
+      if (blob && img.isConnected) img.src = URL.createObjectURL(blob);
+    });
+  });
+}
+
+function dndAktivieren(t) {
+  const teile = [...$app().querySelectorAll('.teil')];
+  function ablage(x, y) {
+    const el = document.elementFromPoint(x, y);
+    if (!el) return null;
+    const teilEl = el.closest('.teil');
+    if (!teilEl) return null;
+    const zti = teile.indexOf(teilEl);
+    if (zti < 0) return null;
+    const reihe = el.closest('.listen-eintrag');
+    if (!reihe || reihe.classList.contains('drag-quelle')) return { zti, zui: null };
+    const reihen = [...teilEl.querySelectorAll('.listen-eintrag:not(.drag-quelle)')];
+    const r = reihe.getBoundingClientRect();
+    const nach = y > r.top + r.height / 2;
+    return { zti, zui: reihen.indexOf(reihe) + (nach ? 1 : 0) };
+  }
+  let zustand = null;
+  function aufraeumen() {
+    if (!zustand) return;
+    zustand.geist.remove();
+    zustand.quelle.classList.remove('drag-quelle');
+    teile.forEach((el) => el.classList.remove('drag-ziel'));
+    zustand = null;
+  }
+  $app().querySelectorAll('[data-griff]').forEach((g) => {
+    g.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      const [ti, ui] = g.dataset.griff.split('-').map(Number);
+      const quelle = g.closest('.listen-eintrag');
+      const r = quelle.getBoundingClientRect();
+      const geist = quelle.cloneNode(true);
+      geist.classList.add('ghost');
+      geist.style.width = r.width + 'px';
+      geist.style.left = r.left + 'px';
+      geist.style.top = r.top + 'px';
+      document.body.appendChild(geist);
+      quelle.classList.add('drag-quelle');
+      zustand = { ti, ui, quelle, geist, dx: e.clientX - r.left, dy: e.clientY - r.top };
+      try { g.setPointerCapture(e.pointerId); } catch (err) { /* egal */ }
+    });
+    g.addEventListener('pointermove', (e) => {
+      if (!zustand) return;
+      zustand.geist.style.left = (e.clientX - zustand.dx) + 'px';
+      zustand.geist.style.top = (e.clientY - zustand.dy) + 'px';
+      const ziel = ablage(e.clientX, e.clientY);
+      teile.forEach((el) => el.classList.remove('drag-ziel'));
+      if (ziel) teile[ziel.zti].classList.add('drag-ziel');
+    });
+    g.addEventListener('pointerup', (e) => {
+      if (!zustand) return;
+      const ziel = ablage(e.clientX, e.clientY);
+      const { ti, ui } = zustand;
+      aufraeumen();
+      if (!ziel) return;
+      const neu = SB_CORE.uebungVerschieben(t.teile, ti, ui, ziel.zti, ziel.zui);
+      if (neu === t.teile) return;
+      t.teile = neu;
+      const alle = trainings();
+      alle[alle.findIndex((x) => x.id === t.id)] = t;
+      saveTrainings(alle);
+      render();
+    });
+    g.addEventListener('pointercancel', aufraeumen);
+  });
 }
 
 function bewegen(t, pos, dir) {
@@ -735,22 +819,37 @@ function phaseModal(phase, teamId) {
 /* ----- Einstellungen / Teilen / Import ----- */
 
 function viewEinstellungen() {
-  const st = settings();
   const eigeneListe = eigene();
   const merk = merkliste();
+  const medienStand = SB.store.read('medien_import', null);
   $app().innerHTML = `
     <h2>Einstellungen</h2>
     <div class="karte">
-      <label class="feld"><span>Verein</span>
-        <input type="text" id="s-verein" value="${esc(st.verein || '')}" placeholder="z.B. FC Muster"></label>
-      <h3>Externe Links (alle Teams)</h3>
-      <div id="s-links">
-        ${(st.links || []).map((l) => `<div class="zeile" style="margin:4px 0">
-          <input type="text" class="l-label" style="flex:0 0 38%" value="${esc(l.label || '')}" placeholder="Bezeichnung">
-          <input type="url" class="l-url" value="${esc(l.url)}" placeholder="https://…"></div>`).join('')}
-      </div>
-      <button class="mini sekundaer" id="s-link-neu">+ Link</button>
-      <div class="zeile mt"><button id="s-save" class="grow">Speichern</button></div>
+      <h3>Eigene Übung erstellen</h3>
+      <label class="feld"><span>Titel *</span>
+        <input type="text" id="e-titel" placeholder="z.B. Passübung Doppelpass"></label>
+      <label class="feld"><span>Dauer (Minuten)</span>
+        <input type="number" id="e-dauer" min="0" max="120" inputmode="numeric" placeholder="z.B. 10"></label>
+      <label class="feld"><span>Beschreibung</span>
+        <textarea id="e-beschreibung" placeholder="Ablauf der Übung …"></textarea></label>
+      <label class="feld"><span>Organisation</span>
+        <textarea id="e-organisation" placeholder="Feldgrösse, Spieler, Material …"></textarea></label>
+      <label class="feld"><span>Coaching</span>
+        <textarea id="e-coaching" placeholder="Fokus, Korrekturhinweise …"></textarea></label>
+      <label class="feld"><span>Link</span>
+        <input type="url" id="e-link" placeholder="https://…"></label>
+      <label class="feld"><span>Bild-URL (optional)</span>
+        <input type="url" id="e-bild" placeholder="https://…/skizze.png"></label>
+      <label class="feld"><span>Video-URL (optional)</span>
+        <input type="url" id="e-video" placeholder="https://…/video.mp4"></label>
+      <details class="zusatz"><summary>Level & Tags (optional)</summary>
+        <div class="chips" id="e-level">${[10, 20, 30, 40, 50, 60].map((l) =>
+          `<button class="chip" data-level="${l}">${esc(LEVEL_NAMEN[l])}</button>`).join('')}</div>
+        <select id="e-tags" multiple size="6">${[...new Set(Object.values(S.tags).map((t) => t.group))].map((g) =>
+          `<optgroup label="${esc(g)}">${Object.entries(S.tags).filter(([, t]) => t.group === g).map(([id, t]) =>
+            `<option value="${id}">${esc(t.label)}</option>`).join('')}</optgroup>`).join('')}</select>
+      </details>
+      <div class="zeile mt"><button id="eigene-save" class="grow">Übung speichern</button></div>
     </div>
     <div class="karte">
       <h3>SFV-Übungsbibliothek</h3>
@@ -758,6 +857,28 @@ function viewEinstellungen() {
       melde dich <strong>einmalig</strong> im Safari auf clubcorner.ch an – Safari speichert die Anmeldung, und die Medienlinks
       aus der App öffnen direkt.</p>
       <a class="btn sekundaer" style="display:inline-block;text-decoration:none" href="https://www.clubcorner.ch/" target="_blank" rel="noopener">clubcorner.ch öffnen</a>
+      <div class="zeile mt">
+        <button id="s-bilder-import" class="grow">Alle Skizzen importieren (einmalig)</button>
+      </div>
+      <p class="muted klein" id="s-bilder-status">${medienStand
+        ? `Letzter Import (${esc(medienStand.datum)}): ${medienStand.ok} neu, ${medienStand.haben} vorhanden, ${medienStand.fehl} fehlgeschlagen.`
+        : 'Lädt alle Übungsskizzen einmalig in die App (offline verfügbar). Erfordert die Anmeldung auf clubcorner.ch.'}</p>
+    </div>
+    <div class="karte">
+      <h3>Eigene Übungen (${eigeneListe.length})</h3>
+      ${eigeneListe.length ? eigeneListe.map((u) => `
+        <div class="zeile" style="margin:4px 0">
+          <span class="grow klein">${esc(u.titel || 'Ohne Titel')}</span>
+          <button class="mini gefahr" data-eigene-entf="${u.id}" aria-label="Löschen">✕</button>
+        </div>`).join('') + `<button class="mini gefahr mt" id="eigene-clear">Alle eigenen Übungen löschen</button>`
+        : '<p class="muted klein">Noch keine eigenen Übungen.</p>'}
+    </div>
+    <div class="karte">
+      <h3>Merkliste (${merk.length})</h3>
+      ${merk.length ? `<div class="chips">${merk.map((id) => {
+        const u = uebungNachId(id);
+        return u ? `<span class="chip">${esc(u.titel || 'Übung')}<button class="chip-x" data-merk-entf="${id}" aria-label="Aus Merkliste entfernen">✕</button></span>` : '';
+      }).join('')}</div><button class="mini gefahr mt" id="merk-clear">Merkliste leeren</button>` : '<p class="muted klein">Leer. Übungen kannst du im Übungs-Popup auf die Merkliste setzen.</p>'}
     </div>
     <div class="karte">
       <h3>Sichern & Übertragen</h3>
@@ -768,14 +889,6 @@ function viewEinstellungen() {
       </div>
       <p class="muted klein">Trainings teilen: Training öffnen → «Teilen / Export». Die exportierte Datei kann in eine andere
       lokale SoccerBuddy-Installation importiert werden – mitgegebene Übungen werden dabei als eigene Übungen angelegt.</p>
-    </div>
-    <div class="karte">
-      <h3>Merkliste (${merk.length}) & Eigene Übungen (${eigeneListe.length})</h3>
-      ${merk.length ? `<div class="zeile">${merk.map((id) => {
-        const u = uebungNachId(id);
-        return u ? `<span class="chip">${esc(u.titel || 'Übung')}</span>` : '';
-      }).join('')}</div><button class="mini gefahr mt" id="merk-clear">Merkliste leeren</button>` : '<p class="muted klein">Leer.</p>'}
-      ${eigeneListe.length ? `<button class="mini gefahr mt" id="eigene-clear">Eigene Übungen löschen</button>` : ''}
     </div>
     <div class="karte">
       <h3>Installation auf dem iPhone</h3>
@@ -793,17 +906,65 @@ function viewEinstellungen() {
           <p class="klein">${esc(t.beschreibung || '')}</p></div>`).join('')}
         <p class="muted klein">Quelle: ${esc(v.quelle || '')}</p>
       </div>`).join('')}`;
-  document.getElementById('s-link-neu').onclick = () => {
-    document.getElementById('s-links').insertAdjacentHTML('beforeend', `<div class="zeile" style="margin:4px 0">
-      <input type="text" class="l-label" style="flex:0 0 38%" placeholder="Bezeichnung">
-      <input type="url" class="l-url" placeholder="https://…"></div>`);
+  const eigeneLevel = new Set();
+  document.querySelectorAll('#e-level .chip').forEach((c) => {
+    c.onclick = () => {
+      const l = +c.dataset.level;
+      if (eigeneLevel.has(l)) eigeneLevel.delete(l); else eigeneLevel.add(l);
+      c.classList.toggle('aktiv');
+    };
+  });
+  document.getElementById('eigene-save').onclick = () => {
+    const titel = document.getElementById('e-titel').value.trim();
+    if (!titel) { toast('Bitte Titel angeben'); return; }
+    const coaching = document.getElementById('e-coaching').value.trim();
+    const liste = eigene();
+    liste.push({
+      id: SB.store.uid(),
+      titel,
+      untertitel: '',
+      beschreibung: document.getElementById('e-beschreibung').value.trim(),
+      organisation: document.getElementById('e-organisation').value.trim(),
+      dauer: document.getElementById('e-dauer').value.trim(),
+      coaching: coaching ? { Notizen: coaching } : {},
+      level: [...eigeneLevel],
+      tags: [...document.getElementById('e-tags').selectedOptions].map((o) => +o.value),
+      badges: [],
+      link: document.getElementById('e-link').value.trim(),
+      bild: document.getElementById('e-bild').value.trim(),
+      video: document.getElementById('e-video').value.trim()
+    });
+    saveEigene(liste);
+    toast('Eigene Übung gespeichert – sie erscheint in der Bibliothek');
+    render();
   };
-  document.getElementById('s-save').onclick = () => {
-    const links = [...document.querySelectorAll('#s-links .zeile')]
-      .map((z) => ({ label: z.querySelector('.l-label').value.trim(), url: z.querySelector('.l-url').value.trim() }))
-      .filter((l) => l.url);
-    saveSettings({ verein: document.getElementById('s-verein').value.trim(), links });
-    toast('Gespeichert');
+  const bi = document.getElementById('s-bilder-import');
+  bi.onclick = async () => {
+    const status = document.getElementById('s-bilder-status');
+    const kandidaten = S.lib.filter((u) => u.bild);
+    let ok = 0; let haben = 0; let fehl = 0;
+    bi.disabled = true;
+    for (let i = 0; i < kandidaten.length; i += 8) {
+      await Promise.all(kandidaten.slice(i, i + 8).map(async (u) => {
+        try {
+          const lokal = await SB.medien.laden(u.bild);
+          if (lokal) { haben += 1; return; }
+          const res = await fetch(augehend(u.bild), { credentials: 'include' });
+          if (!res.ok) throw new Error(res.status);
+          const blob = await res.blob();
+          if (!blob.type.startsWith('image/')) throw new Error('kein Bild');
+          await SB.medien.speichern(u.bild, blob);
+          ok += 1;
+        } catch (err) { fehl += 1; }
+      }));
+      status.textContent = `Import läuft … ${Math.min(i + 8, kandidaten.length)} / ${kandidaten.length}`;
+    }
+    bi.disabled = false;
+    SB.store.write('medien_import', {
+      datum: new Date().toISOString().slice(0, 10), ok, haben, fehl
+    });
+    status.textContent = `Fertig: ${ok} neu importiert, ${haben} bereits vorhanden, ${fehl} fehlgeschlagen.`
+      + (fehl ? ' Melde dich auf clubcorner.ch an und versuche es erneut.' : ' Skizzen sind jetzt offline verfügbar.');
   };
   document.getElementById('s-export').onclick = () => {
     SB.download('soccerbuddy-export.json', JSON.stringify({
@@ -813,10 +974,19 @@ function viewEinstellungen() {
   };
   document.getElementById('s-import').onclick = () => document.getElementById('s-file').click();
   document.getElementById('s-file').onchange = (e) => importDatei(e.target.files[0], false);
+  document.querySelectorAll('[data-merk-entf]').forEach((b) => b.onclick = () => {
+    saveMerkliste(merkliste().filter((id) => String(id) !== b.dataset.merkEntf));
+    render();
+  });
+  document.querySelectorAll('[data-eigene-entf]').forEach((b) => b.onclick = () => {
+    if (!confirm('Eigene Übung löschen?')) return;
+    saveEigene(eigene().filter((u) => String(u.id) !== b.dataset.eigeneEntf));
+    render();
+  });
   const mc = document.getElementById('merk-clear');
   if (mc) mc.onclick = () => { saveMerkliste([]); render(); };
   const ec = document.getElementById('eigene-clear');
-  if (ec) ec.onclick = () => { if (confirm('Eigene Übungen löschen?')) { saveEigene([]); render(); } };
+  if (ec) ec.onclick = () => { if (confirm('Alle eigenen Übungen löschen?')) { saveEigene([]); render(); } };
 }
 
 function trainingTeilen(t) {
