@@ -1,0 +1,54 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const core = require('../js/core.js');
+
+test('esc maskiert HTML-Sonderzeichen', () => {
+  assert.strictEqual(core.esc('a < b & c "d"'), 'a &lt; b &amp; c &quot;d&quot;');
+  assert.strictEqual(core.esc('<script>'), '&lt;script&gt;');
+  assert.strictEqual(core.esc('unveraendert'), 'unveraendert');
+});
+
+test('enthaeltAlle prueft Teilmengen', () => {
+  const set = new Set([1, 2, 3]);
+  assert.ok(core.enthaeltAlle(set, [1, 2]));
+  assert.ok(core.enthaeltAlle(set, []));
+  assert.ok(!core.enthaeltAlle(set, [1, 4]));
+});
+
+test('trainingDauer summiert Uebungsdauern ueber alle Teile', () => {
+  const training = {
+    teile: [
+      { uebungen: [{ dauer: '10' }, { dauer: '5' }] },
+      { uebungen: [{ dauer: '' }, { dauer: '15' }] },
+      { uebungen: [] }
+    ]
+  };
+  assert.strictEqual(core.trainingDauer(training), 30);
+  assert.strictEqual(core.trainingDauer({ teile: [] }), 0);
+});
+
+test('standardTagFuerTeil ordnet Teilschluessel den SFV-Trainingsteil-Tags zu', () => {
+  assert.strictEqual(core.standardTagFuerTeil('auffangen'), 268);
+  assert.strictEqual(core.standardTagFuerTeil('einleitung'), 268);
+  assert.strictEqual(core.standardTagFuerTeil('aufwaermen'), 268);
+  assert.strictEqual(core.standardTagFuerTeil('spielen-lernen'), 269);
+  assert.strictEqual(core.standardTagFuerTeil('vielseitigkeit'), 269);
+  assert.strictEqual(core.standardTagFuerTeil('spiel'), 269);
+  assert.strictEqual(core.standardTagFuerTeil('ausklang'), 270);
+  assert.strictEqual(core.standardTagFuerTeil('abschluss'), 270);
+});
+
+test('gefilterteIds filtert nach Text, Level und Tags', () => {
+  const uebungen = [
+    { id: 1, titel: 'Affenball Level 1', beschreibung: 'Schuss', level: [10], tags: [258, 259] },
+    { id: 2, titel: 'Passspiel', beschreibung: 'Doppelpass mit Material Huetchen', level: [30, 40], tags: [211] },
+    { id: 3, titel: 'Kondition', beschreibung: 'Laufschule', level: [50], tags: [238] }
+  ];
+  assert.deepStrictEqual(core.gefilterteIds(uebungen, { q: 'huetchen' }), [2]);
+  assert.deepStrictEqual(core.gefilterteIds(uebungen, { q: 'AFFEN' }), [1]);
+  assert.deepStrictEqual(core.gefilterteIds(uebungen, { level: new Set([50]) }), [3]);
+  assert.deepStrictEqual(core.gefilterteIds(uebungen, { tags: new Set([211]) }), [2]);
+  assert.deepStrictEqual(core.gefilterteIds(uebungen, { tags: new Set([258, 259]) }), [1]);
+  assert.deepStrictEqual(core.gefilterteIds(uebungen, { tags: new Set([259, 211]) }), []);
+  assert.deepStrictEqual(core.gefilterteIds(uebungen, {}), [1, 2, 3]);
+});

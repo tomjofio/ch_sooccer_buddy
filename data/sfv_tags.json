@@ -1,4 +1,16 @@
 {
+ "101": {
+  "group": "KiFu-Kategorie",
+  "label": "E / FF-11"
+ },
+ "102": {
+  "group": "KiFu-Kategorie",
+  "label": "F / FF-9"
+ },
+ "103": {
+  "group": "KiFu-Kategorie",
+  "label": "G / FF-7"
+ },
  "201": {
   "group": "Master SFV",
   "label": "Basis TA"
@@ -330,5 +342,13 @@
  "283": {
   "group": "Feldgrösse",
   "label": "1/4 Feld"
+ },
+ "284": {
+  "group": "Trainingsteil",
+  "label": "Auffangen"
+ },
+ "290": {
+  "group": "Feldgrösse",
+  "label": "Kleinfeld"
  }
 }

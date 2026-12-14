@@ -14,11 +14,11 @@ const S = {
   kickstartSchemas: null
 };
 
-const TEIL_TAG = { einleitung: 268, hauptteil: 269, ausklang: 270 };
-const LEVEL_NAMEN = {
-  10: 'Level 1 · Kinderfussball', 20: 'Level 2 · Jugend', 30: 'Level 3 · Jugend',
-  40: 'Level 4 · Jugend', 50: 'Level 5 · Erwachsene', 60: 'Level 6 · Erwachsene'
-};
+const esc = SB_CORE.esc;
+const enthaeltAlle = SB_CORE.enthaeltAlle;
+const trainingDauer = SB_CORE.trainingDauer;
+const standardTagFuerTeil = SB_CORE.standardTagFuerTeil;
+const LEVEL_NAMEN = SB_CORE.LEVEL_NAMEN;
 
 /* ---------- Daten ---------- */
 
@@ -71,10 +71,6 @@ const $app = () => document.getElementById('app');
 
 function html(strings, ...values) {
   return strings.reduce((out, s, i) => out + s + (values[i] === undefined ? '' : esc(String(values[i]))), '');
-}
-
-function esc(s) {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function toast(msg) {
@@ -220,7 +216,7 @@ function teamModal(team) {
 
 function viewBibliothek() {
   const f = S.filter;
-  const gruppen = ['Master SFV', 'Spielphase / Taktik', 'Kinderfussball', 'Trainingsteil', 'Typ', 'Form', 'Intensität', 'Untergrund', 'Feldgrösse'];
+  const gruppen = ['Master SFV', 'Spielphase / Taktik', 'Kinderfussball', 'KiFu-Kategorie', 'Trainingsteil', 'Typ', 'Form', 'Intensität', 'Untergrund', 'Feldgrösse'];
   $app().innerHTML = `
     <h2>Übungsbibliothek <span class="muted klein">(SFV + eigene)</span></h2>
     <input type="text" id="suche" placeholder="Suchen: Titel, Inhalt, Material …" value="${esc(f.q)}">
@@ -261,17 +257,12 @@ function viewBibliothek() {
   trefferListe();
 }
 
-function enthaeltAlle(set, iter) {
-  for (const x of iter) if (!set.has(x)) return false;
-  return true;
-}
-
 function gefilterteUebungen() {
   const f = S.filter;
   const q = f.q.trim().toLowerCase();
   return alleUebungen().filter((u) => {
     if (f.level.size && !u.level.some((l) => f.level.has(l))) return false;
-    if (f.tags.size && !enthaeltAlle(f.tags, u.tags)) return false;
+    if (f.tags.size && !enthaeltAlle(new Set(u.tags), f.tags)) return false;
     if (q) {
       const hay = [u.titel, u.beschreibung, u.organisation, (u.badges || []).join(' '),
         Object.values(u.coaching || {}).join(' ')].join(' ').toLowerCase();
@@ -391,10 +382,6 @@ function viewTrainings() {
     render();
     toast('Training gelöscht');
   });
-}
-
-function trainingDauer(t) {
-  return t.teile.reduce((n, teil) => n + teil.uebungen.reduce((m, u) => m + (+u.dauer || 0), 0), 0);
 }
 
 function trainingModal(training) {
@@ -543,9 +530,7 @@ function bewegen(t, pos, dir) {
 
 function uebungWaehlen(t, ti) {
   const teil = t.teile[ti];
-  const standardTag = TEIL_TAG[/einleitung|aufw|einstieg|auffangen/i.test(teil.key) ? 'einleitung'
-    : /ausklang|abschluss/i.test(teil.key) ? 'ausklang' : 'hauptteil'];
-  S.filter.tags = new Set([standardTag]);
+  S.filter.tags = new Set([standardTagFuerTeil(teil.key)]);
   S._picker = { trainingId: t.id, ti };
   S.view = 'bibliothek';
   render();

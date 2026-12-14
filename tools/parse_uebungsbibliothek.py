@@ -26,6 +26,15 @@ GROUPS = {
     13: "Intensität",
     14: "Untergrund",
     15: "Feldgrösse",
+    16: "KiFu-Kategorie",
+}
+
+EXTRA_TAGS = {
+    101: {"label": "E / FF-11", "group": "KiFu-Kategorie"},
+    102: {"label": "F / FF-9", "group": "KiFu-Kategorie"},
+    103: {"label": "G / FF-7", "group": "KiFu-Kategorie"},
+    284: {"label": "Auffangen", "group": "Trainingsteil"},
+    290: {"label": "Kleinfeld", "group": "Feldgrösse"},
 }
 
 
@@ -37,6 +46,7 @@ def extract_tags(soup):
             continue
         kat = int(re.search(r"kategorie-(\d+)", " ".join(label.get("class", []))).group(1))
         tags[int(m.group(1))] = {"label": label.get_text(strip=True), "group": GROUPS.get(kat, str(kat))}
+    tags.update(EXTRA_TAGS)
     return tags
 
 
