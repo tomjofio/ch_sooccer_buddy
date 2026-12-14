@@ -39,3 +39,9 @@ test('uid erzeugt eindeutige Schluessel', () => {
   const ids = new Set(Array.from({ length: 200 }, () => SB.store.uid()));
   assert.strictEqual(ids.size, 200);
 });
+
+test('SB.medien ist definiert und laden loest ohne IndexedDB zu null auf', () => {
+  assert.strictEqual(typeof SB.medien.speichern, 'function');
+  assert.strictEqual(typeof SB.medien.laden, 'function');
+  return SB.medien.laden('egal').then((r) => assert.strictEqual(r, null));
+});

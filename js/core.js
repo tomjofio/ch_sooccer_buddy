@@ -40,6 +40,23 @@ const SB_CORE = {
     return SB_CORE.TEIL_TAG.hauptteil;
   },
 
+  uebungVerschieben(teile, vonTi, vonUi, zuTi, einfuegeUi) {
+    if (!Array.isArray(teile) || !teile[vonTi] || !teile[zuTi]) return teile;
+    if (vonTi === zuTi && einfuegeUi === vonUi) return teile;
+    const quelle = teile[vonTi].uebungen;
+    if (vonUi < 0 || vonUi >= quelle.length) return teile;
+    let zielUi = einfuegeUi;
+    if (zielUi === null || zielUi === undefined || zielUi < 0 || zielUi > teile[zuTi].uebungen.length) {
+      zielUi = teile[zuTi].uebungen.length;
+    }
+    if (zuTi === vonTi && zielUi > vonUi) zielUi -= 1;
+    if (zuTi === vonTi && zielUi === vonUi) return teile;
+    const neu = teile.map((t) => Object.assign({}, t, { uebungen: t.uebungen.slice() }));
+    const eintrag = neu[vonTi].uebungen.splice(vonUi, 1)[0];
+    neu[zuTi].uebungen.splice(zielUi, 0, eintrag);
+    return neu;
+  },
+
   gefilterteIds(uebungen, { q = '', level = new Set(), tags = new Set() } = {}) {
     const query = q.trim().toLowerCase();
     return uebungen.filter((u) => {
